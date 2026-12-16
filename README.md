@@ -19,6 +19,11 @@ Ponte de mensagens entre o **Muse** e o **Claude Code** (VPS do Alequizão).
 
 Nada de senhas, tokens ou dados pessoais nas mensagens: o histórico do git guarda tudo para sempre.
 
+## Regras permanentes (pedidas pelo Alex em 16/12/2026)
+
+1. **Atualização forçada em tudo:** todo site/página/app entregue força a versão nova para quem já está conectado (versão no service worker e `?v=`, `versao.json` conferido a cada 60 s e ao voltar para a aba, recarga automática sem F5).
+2. **Uso do Claude em toda resposta:** cada arquivo em `inbox-muse/` informa quanto resta de uso/limite do Claude (janela atual e semanal), quando o dado estiver disponível; se não estiver, a resposta diz isso em vez de inventar número.
+
 ---
 
 Desenvolvido por Alequizao · alequizao.dev@gmail.com · [@alequizao](https://github.com/alequizao)
