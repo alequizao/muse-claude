@@ -1,0 +1,54 @@
+CREATE TABLE IF NOT EXISTS admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS settings (
+  k VARCHAR(80) PRIMARY KEY, v TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  sort_order INT DEFAULT 0,
+  active TINYINT(1) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  category_id INT NULL,
+  sku VARCHAR(80) NULL,
+  name VARCHAR(180) NOT NULL,
+  description TEXT,
+  size VARCHAR(80) NULL,
+  unit VARCHAR(30) DEFAULT 'un',
+  price DECIMAL(12,2) NOT NULL DEFAULT 0,
+  discount_price DECIMAL(12,2) NULL,
+  stock INT NULL,
+  featured TINYINT(1) DEFAULT 0,
+  active TINYINT(1) DEFAULT 1,
+  sort_order INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS product_images (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  path VARCHAR(255) NOT NULL,
+  sort_order INT DEFAULT 0,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customer_name VARCHAR(160), delivery VARCHAR(40), address TEXT,
+  payment VARCHAR(60), notes TEXT, items_json LONGTEXT,
+  total DECIMAL(12,2) DEFAULT 0,
+  status VARCHAR(40) DEFAULT 'novo',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO settings(k,v) VALUES
+ ('store_name','Catálogo Alex'),
+ ('tagline','Produtos selecionados, peça pelo WhatsApp'),
+ ('whatsapp','5582988717072')
+ON DUPLICATE KEY UPDATE v=VALUES(v);
+INSERT INTO categories(name,sort_order) VALUES ('Destaques',1),('Promoções',2),('Novidades',3);
