@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catálogo Alequizão</title><meta name="theme-color" content="#111111"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=1.1.2"></head><body>
+<link rel="stylesheet" href="assets/app.css?v=1.2.0"></head><body>
 <main class="wrap">
 <header class="top"><div class="avatar">A</div><div><h1 id="storeName">Catálogo Alequizão</h1><p id="tagline">Produtos selecionados</p></div>
 <button class="iconbtn" onclick="openCart()" aria-label="Carrinho">🛒<span class="badge" id="cartBadge">0</span></button></header>
@@ -16,6 +16,7 @@
 <div class="bottom"><div><small id="barCount">Carrinho vazio</small><b id="barTotal">R$ 0,00</b></div><button onclick="openCart()">Finalizar</button></div>
 <div class="sheetbg" id="cartBg" onclick="if(event.target===this)closeCart()"><section class="sheet">
 <button class="x" onclick="closeCart()">×</button><h2>Seu carrinho</h2><div id="cartLines"></div>
+<div class="field"><label>Cupom de desconto</label><div style="display:flex;gap:8px"><input name="coupon_code" id="couponInput" placeholder="Ex.: BEMVINDO10" style="text-transform:uppercase"><button type="button" class="add" style="width:auto;margin:0;padding:0 18px" onclick="applyCoupon()">Aplicar</button></div><small id="couponMsg" style="color:#6b7280"></small></div>
 <div id="shipBox" style="background:#f0fdf4;border-radius:16px;padding:14px;margin:14px 0;font-size:14px"></div>
 <div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
 <form onsubmit="checkout(event)">
@@ -31,4 +32,4 @@
 <img class="main" id="vImg" alt=""><button class="tap l" onclick="step(-1)" aria-label="Anterior"></button><button class="tap r" onclick="step(1)" aria-label="Próxima"></button>
 <div class="vfoot"><h2 id="vName2"></h2><p id="vDesc"></p><div class="row"><span class="now" id="vPrice"></span><button onclick="addCart(view.p.id)">Adicionar</button></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=1.1.2"></script></body></html>
+<script src="assets/app.js?v=1.2.0"></script></body></html>
