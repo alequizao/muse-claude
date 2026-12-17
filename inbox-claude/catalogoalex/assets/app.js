@@ -2,7 +2,18 @@ const $=s=>document.querySelector(s), money=v=>Number(v||0).toLocaleString('pt-B
 let DATA=window.DEMO||{settings:{store_name:'Catálogo Alequizão',whatsapp:'5582988717072',tagline:'Produtos selecionados, peça pelo WhatsApp'},categories:[],products:[]};
 let coupon=null, cat='all', cart=JSON.parse(localStorage.getItem('catalogoalex_cart')||'{}'), view={p:null,i:0,timer:null};
 const finalPrice=p=>Number(p.discount_price)>0?Number(p.discount_price):Number(p.price);
-async function load(){ if(!window.DEMO){ try{ const r=await fetch('api.php?action=catalog',{cache:'no-store'}); DATA=await r.json(); }catch(e){} } render(); }
+let lastSig='';
+async function load(silent){ if(!window.DEMO){ try{ const r=await fetch('api.php?action=catalog',{cache:'no-store'}); const d=await r.json();
+  const sig=JSON.stringify(d);
+  if(silent && sig===lastSig) return;
+  const changed=silent && lastSig && sig!==lastSig;
+  DATA=d; lastSig=sig; render();
+  if(document.querySelector('#cartBg').classList.contains('open')) renderCart();
+  if(changed) toast('Catálogo atualizado');
+  return;
+ }catch(e){} } render(); }
+if(!window.DEMO){ setInterval(()=>{ if(!document.hidden) load(true); },8000);
+ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); }); }
 function saveCart(){localStorage.setItem('catalogoalex_cart',JSON.stringify(cart));renderCartBar()}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function render(){
@@ -67,5 +78,5 @@ function showSlide(){const p=view.p,imgs=p.images?.length?p.images:['assets/plac
  if(imgs.length>1)view.timer=setTimeout(()=>step(1),4000);}
 function step(d){const n=(view.p.images?.length||1);view.i=(view.i+d+n)%n;showSlide()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCart()}if($('#viewer').classList.contains('open')){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
-if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.2.0').then(r=>setInterval(()=>r.update(),60000))}
+if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.3.0').then(r=>setInterval(()=>r.update(),60000))}
 load();

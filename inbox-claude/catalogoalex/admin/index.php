@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='login') {
   $msg='Usuário ou senha inválidos.';
 }
 if (empty($_SESSION['admin'])) { ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.2.0"></head>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.3.0"></head>
 <body><main class="login"><section class="panel"><h1>Catálogo Alequizão</h1><p>Painel administrativo</p>
 <?php if($msg):?><p style="color:#b91c1c"><?=e($msg)?></p><?php endif;?>
 <form method="post"><input type="hidden" name="action" value="login">
@@ -88,6 +88,22 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
   if ($act==='delete_coupon') { $pdo->prepare("DELETE FROM coupons WHERE id=?")->execute([(int)$_POST['id']]); header('Location: ?page=coupons'); exit; }
   if ($act==='order_status') { $pdo->prepare("UPDATE orders SET status=? WHERE id=?")->execute([$_POST['status'],(int)$_POST['id']]); header('Location: ?page=orders'); exit; }
 }
+if (isset($_GET['ajax'])) {
+  header('Content-Type: application/json; charset=utf-8');
+  $q=function($sql)use($pdo){try{return $pdo->query($sql)->fetchColumn();}catch(Throwable $e){return 0;}};
+  $state=[
+    'products'=>(int)$q("SELECT COUNT(*) FROM products"),
+    'products_updated'=>$q("SELECT MAX(updated_at) FROM products"),
+    'categories'=>(int)$q("SELECT COUNT(*) FROM categories"),
+    'orders'=>(int)$q("SELECT COUNT(*) FROM orders"),
+    'orders_new'=>(int)$q("SELECT COUNT(*) FROM orders WHERE status='novo'"),
+    'coupons'=>(int)$q("SELECT COUNT(*) FROM coupons"),
+    'coupons_used'=>(int)$q("SELECT COALESCE(SUM(used_count),0) FROM coupons"),
+    'neighborhoods'=>(int)$q("SELECT COUNT(*) FROM neighborhoods"),
+    'settings'=>$q("SELECT GROUP_CONCAT(CONCAT(k,'=',v) ORDER BY k SEPARATOR '|') FROM settings"),
+  ];
+  echo json_encode(['hash'=>md5(json_encode($state)),'state'=>$state]); exit;
+}
 $settings=[]; foreach($pdo->query("SELECT k,v FROM settings") as $r)$settings[$r['k']]=$r['v'];
 $categories=$pdo->query("SELECT * FROM categories ORDER BY sort_order,name")->fetchAll();
 $products=$pdo->query("SELECT p.*,c.name category_name,(SELECT path FROM product_images WHERE product_id=p.id ORDER BY sort_order,id LIMIT 1) image FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.sort_order,p.id DESC")->fetchAll();
@@ -98,7 +114,7 @@ $edit=null; if($page==='product' && !empty($_GET['id'])){ $st=$pdo->prepare("SEL
 function nav($p,$label,$page){ echo '<a class="'.($page===$p?'on':'').'" href="?page='.$p.'">'.$label.'</a>'; }
 ?>
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.2.0"></head><body>
+<title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.3.0"></head><body>
 <div class="layout"><aside class="side"><div class="logo">Catálogo Alequizão</div><p class="sub">Painel administrativo</p>
 <nav class="nav"><?php nav('dashboard','Visão geral',$page);nav('products','Produtos',$page);nav('product','Novo produto',$page);nav('categories','Categorias',$page);nav('orders','Pedidos',$page);nav('delivery','Entrega / Bairros',$page);nav('coupons','Cupons',$page);nav('settings','Configurações',$page);?>
 <a href="../" target="_blank">Ver catálogo</a><a href="?logout=1">Sair</a></nav></aside>
@@ -216,4 +232,20 @@ function nav($p,$label,$page){ echo '<a class="'.($page===$p?'on':'').'" href="?
 <div class="field full"><label>Frase do topo</label><input name="tagline" value="<?=e($settings['tagline']??'')?>"></div>
 <button class="btn green">Salvar configurações</button></form></section>
 <?php endif; ?>
-</main></div></body></html>
+</main></div>
+<div id="liveBar" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;color:#fff;padding:13px 18px;border-radius:99px;z-index:99;font-weight:800;cursor:pointer" onclick="location.reload()">Atualização disponível — tocar para recarregar</div>
+<script>
+let liveHash='';
+async function liveCheck(){ if(document.hidden) return;
+ try{ const r=await fetch('?ajax=ping',{cache:'no-store'}); const d=await r.json();
+  if(!liveHash){liveHash=d.hash;return;}
+  if(d.hash!==liveHash){
+    const el=document.activeElement, typing=el&&['INPUT','TEXTAREA','SELECT'].includes(el.tagName);
+    if(typing){document.querySelector('#liveBar').style.display='block';}
+    else location.reload();
+  }
+ }catch(e){}
+}
+setInterval(liveCheck,8000); liveCheck();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveCheck();});
+</script></body></html>

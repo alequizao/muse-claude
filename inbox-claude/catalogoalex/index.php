@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catálogo Alequizão</title><meta name="theme-color" content="#111111"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=1.2.0"></head><body>
+<link rel="stylesheet" href="assets/app.css?v=1.3.0"></head><body>
 <main class="wrap">
 <header class="top"><div class="avatar">A</div><div><h1 id="storeName">Catálogo Alequizão</h1><p id="tagline">Produtos selecionados</p></div>
 <button class="iconbtn" onclick="openCart()" aria-label="Carrinho">🛒<span class="badge" id="cartBadge">0</span></button></header>
@@ -32,4 +32,4 @@
 <img class="main" id="vImg" alt=""><button class="tap l" onclick="step(-1)" aria-label="Anterior"></button><button class="tap r" onclick="step(1)" aria-label="Próxima"></button>
 <div class="vfoot"><h2 id="vName2"></h2><p id="vDesc"></p><div class="row"><span class="now" id="vPrice"></span><button onclick="addCart(view.p.id)">Adicionar</button></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=1.2.0"></script></body></html>
+<script src="assets/app.js?v=1.3.0"></script></body></html>
