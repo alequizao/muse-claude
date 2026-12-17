@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exercícios de academia em português — 1.324 exercícios com animação | Alequizão</title>
+<meta name="description" content="Catálogo grátis com 1.324 exercícios de musculação e academia em português: animação, músculo-alvo, músculos auxiliares, equipamento e passo a passo. Busque por nome, músculo ou aparelho.">
+<meta name="author" content="Alequizão">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#2563eb">
+<link rel="canonical" href="https://alequizao.com/treinos/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alequizão">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://alequizao.com/treinos/">
+<meta property="og:title" content="Exercícios de academia em português — 1.324 exercícios com animação">
+<meta property="og:description" content="Busque por nome, músculo ou aparelho. Animação, músculos trabalhados e passo a passo de cada exercício.">
+<meta property="og:image" content="https://alequizao.com/treinos/og.png?v=__V__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="geo.region" content="BR-AL"><meta name="geo.placename" content="Maceió">
+<link rel="icon" href="icone.svg?v=__V__" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png?v=__V__">
+<link rel="manifest" href="manifest.json?v=__V__">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://alequizao.com/treinos/#site","name":"Exercícios Alequizão","url":"https://alequizao.com/treinos/","inLanguage":"pt-BR","description":"Catálogo com 1.324 exercícios de academia em português, com animação, músculos trabalhados, equipamento e passo a passo.","publisher":{"@id":"https://alequizao.com/#alequizao"}},
+ {"@type":"Dataset","name":"Exercícios de academia em português","description":"1.324 exercícios com nome técnico em português, nome original em inglês, região do corpo, músculo-alvo, músculos auxiliares, equipamento e instruções passo a passo.","url":"https://alequizao.com/treinos/","inLanguage":"pt-BR","isBasedOn":"https://github.com/hasaneyldrm/exercises-dataset","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"creator":{"@id":"https://alequizao.com/#alequizao"}},
+ {"@type":"Person","@id":"https://alequizao.com/#alequizao","name":"Alequizão","url":"https://alequizao.com/","sameAs":["https://instagram.com/alequizao","https://github.com/alequizao"],"address":{"@type":"PostalAddress","addressLocality":"Maceió","addressRegion":"AL","addressCountry":"BR"}},
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alequizão","item":"https://alequizao.com/"},{"@type":"ListItem","position":2,"name":"Exercícios","item":"https://alequizao.com/treinos/"}]}
+]}
+</script>
+<link rel="stylesheet" href="estilo.css?v=__V__">
+<script>window.VERSAO='__V__';</script>
+</head>
+<body>
+<div id="barra-progresso" aria-hidden="true"></div>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="./"><img src="icone.svg?v=__V__" alt="" width="32" height="32"><span>Exercícios</span></a>
+    <button id="btn-fav" class="btn-sec" aria-pressed="false" title="Mostrar só os favoritos">☆ Favoritos <b id="n-fav">0</b></button>
+  </div>
+</header>
+
+<main class="principal">
+  <section class="intro">
+    <h1>Exercícios de academia em português</h1>
+    <p>1.324 exercícios com animação, músculo-alvo, equipamento e passo a passo. Busque pelo nome técnico, pelo músculo ou pelo aparelho.</p>
+  </section>
+
+  <section class="filtros" aria-label="Filtros">
+    <div class="busca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Ex.: supino, rosca, glúteos, kettlebell…" autocomplete="off" aria-label="Buscar exercício">
+    </div>
+    <div id="chips" class="chips" role="group" aria-label="Região do corpo"></div>
+    <div class="selects">
+      <label><span>Músculo-alvo</span><select id="f-alvo"><option value="">Todos</option></select></label>
+      <label><span>Equipamento</span><select id="f-equip"><option value="">Todos</option></select></label>
+      <button id="limpar" class="btn-link" hidden>Limpar filtros</button>
+    </div>
+  </section>
+
+  <p id="contagem" class="contagem" aria-live="polite">Carregando exercícios…</p>
+  <div id="grade" class="grade"></div>
+  <div id="fim" class="fim" aria-hidden="true"></div>
+</main>
+
+<dialog id="ficha" class="modal" aria-labelledby="m-nome">
+  <div class="modal-in">
+    <button class="fechar" id="m-fechar" aria-label="Fechar">✕</button>
+    <div class="m-topo">
+      <figure class="gif"><img id="m-gif" alt="" width="180" height="180"><figcaption>© Gym visual — <a href="https://gymvisual.com/" target="_blank" rel="nofollow noopener">gymvisual.com</a></figcaption></figure>
+      <div>
+        <h2 id="m-nome"></h2>
+        <p class="orig">Original: <em lang="en" id="m-orig"></em></p>
+        <dl class="tags">
+          <div><dt>Região</dt><dd id="m-reg"></dd></div>
+          <div><dt>Músculo-alvo</dt><dd id="m-alvo"></dd></div>
+          <div><dt>Equipamento</dt><dd id="m-equip"></dd></div>
+          <div><dt>Auxiliares</dt><dd id="m-sec"></dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>Como fazer</h3>
+    <ol id="m-passos" class="passos"></ol>
+    <div class="m-acoes">
+      <button id="m-fav" class="btn">☆ Favoritar</button>
+      <button id="m-comp" class="btn-sec">Compartilhar</button>
+      <a id="m-link" class="btn-link" href="#">Página do exercício</a>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="rodape">
+  <p>Conteúdo educativo — procure um profissional de educação física antes de começar um treino.</p>
+  <p>Desenvolvido por <a href="https://instagram.com/alequizao" target="_blank" rel="noopener">Alequizão</a> · Dados: <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">exercises-dataset</a> (MIT), traduzidos para o português · Animações © <a href="https://gymvisual.com/" target="_blank" rel="nofollow noopener">Gym visual</a> · <span class="ver">v__V__</span></p>
+</footer>
+<script src="app.js?v=__V__"></script>
+</body>
+</html>

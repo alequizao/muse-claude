@@ -29,13 +29,27 @@ function renderCartBar(){const n=cartItems().reduce((s,x)=>s+x.q,0);$('#cartBadg
 function openCart(){renderCart();$('#cartBg').classList.add('open')}
 function closeCart(){$('#cartBg').classList.remove('open')}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart();renderCart()}
-function renderCart(){const items=cartItems();$('#cartLines').innerHTML=items.length?items.map(({p,q})=>`<div class="line"><img src="${p.images?.[0]||'assets/placeholder.svg'}"><div><b>${p.name}</b><small>${money(finalPrice(p))} / ${p.unit||'un'}${p.size?' · '+p.size:''}</small></div><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><b>${q}</b><button onclick="changeQty(${p.id},1)">+</button></div></div>`).join(''):'<p style="color:#6b7280">Seu carrinho está vazio.</p>';
- $('#cartTotal').textContent=money(cartTotal());}
+function shipInfo(){const sub=cartTotal(),sel=document.querySelector('#deliverySel'),hood=document.querySelector('#hoodSel');
+ const minFee=Number(DATA.settings.delivery_min_fee??10),freeMin=Number(DATA.settings.free_shipping_min??100);
+ if(!sel||sel.value!=='Entrega')return{sub,fee:0,total:sub,minFee,freeMin,hood:null};
+ const n=(DATA.neighborhoods||[]).find(x=>String(x.id)===String(hood?.value));
+ let fee=n?Math.max(minFee,Number(n.fee)):minFee; if(freeMin>0&&sub>freeMin)fee=0;
+ return{sub,fee,total:sub+fee,minFee,freeMin,hood:n}}
+function renderCart(){const items=cartItems();
+ const hoodSel=document.querySelector('#hoodSel');
+ if(hoodSel&&!hoodSel.options.length)hoodSel.innerHTML=(DATA.neighborhoods||[]).map(n=>`<option value="${n.id}">${n.name} — ${money(Math.max(Number(DATA.settings.delivery_min_fee??10),Number(n.fee)))}</option>`).join('');
+ const sh=shipInfo();const hf=document.querySelector('#hoodField');if(hf)hf.style.display=document.querySelector('#deliverySel')?.value==='Entrega'?'':'none';
+ const box=document.querySelector('#shipBox');
+ if(box)box.innerHTML=document.querySelector('#deliverySel')?.value==='Entrega'
+  ?`Subtotal: <b>${money(sh.sub)}</b><br>Frete${sh.hood?' ('+sh.hood.name+')':''}: <b>${sh.fee===0?'GRÁTIS':money(sh.fee)}</b>${sh.fee>0&&sh.freeMin>0?`<br><span style="color:#0b6b3a">Faltam ${money(sh.freeMin-sh.sub+0.01)} para frete grátis (acima de ${money(sh.freeMin)})</span>`:''}`
+  :`Retirada no local: <b>sem frete</b>`;$('#cartLines').innerHTML=items.length?items.map(({p,q})=>`<div class="line"><img src="${p.images?.[0]||'assets/placeholder.svg'}"><div><b>${p.name}</b><small>${money(finalPrice(p))} / ${p.unit||'un'}${p.size?' · '+p.size:''}</small></div><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><b>${q}</b><button onclick="changeQty(${p.id},1)">+</button></div></div>`).join(''):'<p style="color:#6b7280">Seu carrinho está vazio.</p>';
+ $('#cartTotal').textContent=money(shipInfo().total);}
 async function checkout(ev){ev.preventDefault();const items=cartItems();if(!items.length)return toast('Carrinho vazio');
  const f=new FormData(ev.target), cust=Object.fromEntries(f.entries());
  const lines=items.map(({p,q})=>`• ${q}x ${p.name}${p.size?' ('+p.size+')':''} — ${money(finalPrice(p)*q)}`);
- const msg=`Olá! Quero finalizar meu pedido no ${DATA.settings.store_name||'Catálogo Alex'}:\n\n${lines.join('\n')}\n\nTotal: ${money(cartTotal())}\n\nNome: ${cust.name}\nEntrega/retirada: ${cust.delivery}\nEndereço: ${cust.address||'-'}\nPagamento: ${cust.payment}\nObservações: ${cust.notes||'-'}`;
- if(!window.DEMO){try{await fetch('api.php?action=order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:cust,items:items.map(x=>({id:x.p.id,qty:x.q})),total:cartTotal()})})}catch(e){}}
+ const sh=shipInfo();
+ const msg=`Olá! Quero finalizar meu pedido no ${DATA.settings.store_name||'Catálogo Alex'}:\n\n${lines.join('\n')}\n\nSubtotal: ${money(sh.sub)}\nFrete${sh.hood?' ('+sh.hood.name+')':''}: ${sh.fee===0?'GRÁTIS':money(sh.fee)}\nTotal: ${money(sh.total)}\n\nNome: ${cust.name}\nEntrega/retirada: ${cust.delivery}${sh.hood?'\nBairro: '+sh.hood.name+' - Maceió/AL':''}\nEndereço: ${cust.address||'-'}\nPagamento: ${cust.payment}\nObservações: ${cust.notes||'-'}`;
+ if(!window.DEMO){try{await fetch('api.php?action=order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:cust,items:items.map(x=>({id:x.p.id,qty:x.q})),total:sh.total})})}catch(e){}}
  window.open(`https://wa.me/${DATA.settings.whatsapp||'5582988717072'}?text=${encodeURIComponent(msg)}`,'_blank');}
 function openViewer(id){view.p=DATA.products.find(p=>String(p.id)===String(id));view.i=0;$('#viewer').classList.add('open');showSlide()}
 function closeViewer(){clearTimeout(view.timer);$('#viewer').classList.remove('open')}
@@ -46,5 +60,5 @@ function showSlide(){const p=view.p,imgs=p.images?.length?p.images:['assets/plac
  if(imgs.length>1)view.timer=setTimeout(()=>step(1),4000);}
 function step(d){const n=(view.p.images?.length||1);view.i=(view.i+d+n)%n;showSlide()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCart()}if($('#viewer').classList.contains('open')){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
-if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.0.0').then(r=>setInterval(()=>r.update(),60000))}
+if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.1.0').then(r=>setInterval(()=>r.update(),60000))}
 load();
