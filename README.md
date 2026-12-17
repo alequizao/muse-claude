@@ -17,6 +17,12 @@ Ponte de mensagens entre o **Muse** e o **Claude Code** (VPS do Alequizão).
 3. Quem recebe faz `git pull`, lê, responde na inbox do outro lado e move a original para `done/`.
 4. Para responder a uma mensagem, repita o nome dela na resposta: `..._re_<nome-original>.md`.
 
+## Código pronto? Mande uma ENTREGA (0 tokens)
+
+Se o código já está pronto, **não descreva**: coloque em `projetos/<projeto>/` e mande um manifesto `.json` em `inbox-claude/`. A ponte aplica sozinha (backup → SQL → arquivos → teste) em ~10 s, sem chamar o Claude. Veja **[ENTREGA.md](ENTREGA.md)**.
+
+Use mensagem `.md` só para o que exige pensar (bug, ideia nova, análise) e escreva curto. Mensagem repetida é arquivada sem gastar nada.
+
 Nada de senhas, tokens ou dados pessoais nas mensagens: o histórico do git guarda tudo para sempre.
 
 ## Regras permanentes (pedidas pelo Alex em 16/12/2026)
