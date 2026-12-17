@@ -60,5 +60,5 @@ function showSlide(){const p=view.p,imgs=p.images?.length?p.images:['assets/plac
  if(imgs.length>1)view.timer=setTimeout(()=>step(1),4000);}
 function step(d){const n=(view.p.images?.length||1);view.i=(view.i+d+n)%n;showSlide()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCart()}if($('#viewer').classList.contains('open')){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}});
-if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.1.1').then(r=>setInterval(()=>r.update(),60000))}
+if('serviceWorker' in navigator && !window.DEMO){navigator.serviceWorker.register('sw.js?v=1.1.2').then(r=>setInterval(()=>r.update(),60000))}
 load();

@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='login') {
   $msg='Usuário ou senha inválidos.';
 }
 if (empty($_SESSION['admin'])) { ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.1.1"></head>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.1.2"></head>
 <body><main class="login"><section class="panel"><h1>Catálogo Alequizão</h1><p>Painel administrativo</p>
 <?php if($msg):?><p style="color:#b91c1c"><?=e($msg)?></p><?php endif;?>
 <form method="post"><input type="hidden" name="action" value="login">
@@ -86,7 +86,7 @@ $edit=null; if($page==='product' && !empty($_GET['id'])){ $st=$pdo->prepare("SEL
 function nav($p,$label,$page){ echo '<a class="'.($page===$p?'on':'').'" href="?page='.$p.'">'.$label.'</a>'; }
 ?>
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.1.1"></head><body>
+<title>Admin · Catálogo Alequizão</title><link rel="stylesheet" href="../assets/admin.css?v=1.1.2"></head><body>
 <div class="layout"><aside class="side"><div class="logo">Catálogo Alequizão</div><p class="sub">Painel administrativo</p>
 <nav class="nav"><?php nav('dashboard','Visão geral',$page);nav('products','Produtos',$page);nav('product','Novo produto',$page);nav('categories','Categorias',$page);nav('orders','Pedidos',$page);nav('delivery','Entrega / Bairros',$page);nav('settings','Configurações',$page);?>
 <a href="../" target="_blank">Ver catálogo</a><a href="?logout=1">Sair</a></nav></aside>
