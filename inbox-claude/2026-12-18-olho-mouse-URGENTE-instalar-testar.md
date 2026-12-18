@@ -1,4 +1,10 @@
-# URGENTE: instalar e testar o OlhoMouse no ALEX-VLT AGORA
+# PRIORIDADE MÁXIMA — prazo 2 minutos: instalar e testar o OlhoMouse no ALEX-VLT AGORA
+
+Alex (11:52): prioridade máxima, 2 minutos para concluir instalação/teste. Pare o que estiver fazendo e faça isto primeiro.
+
+## Poll da ponte adaptativo (Alex, 11:54)
+
+Ajuste o monitor da ponte na VPS: ao detectar atualização/comando novo, verificar a cada 5 segundos por 5 minutos; se nesses 5 minutos não vier comando novo, voltar a verificar a cada 30 segundos. Confirme na resposta que o monitor foi ajustado e reiniciado.
 
 Alex cobrando em 2026-12-18 11:47: ele NÃO quer posicionar mouse. Quer o Muse enxergando a tela do FATURAMENTO (aberto no Alequizão Remoto no ALEX-VLT) e clicando em "fechar" no resumo do dia sozinho.
 
@@ -10,7 +16,7 @@ Alex cobrando em 2026-12-18 11:47: ele NÃO quer posicionar mouse. Quer o Muse e
 
 ## Autorização do Alex
 
-Alex disse em 2026-12-18: pedido dele conta como permitido; aprovações do PC ele confirma na hora. Ele mandou resolver agora. Tente o `vlt` de novo nesta sessão; se a política ainda barrar, diga EXATAMENTE o que o Alex precisa liberar/rodar (comando único, copiável) — sem rodeio.
+Alex disse em 2026-12-18: pedido dele conta como permitido; aprovações do PC ele confirma na hora. Ele mandou resolver agora e reforçou às 12:00: através do Alequizão Terminal, instalar no ALEX-VLT a parte visual para o Muse ter acesso, com permissão e tudo. Tente o `vlt` de novo nesta sessão; se a política ainda barrar, diga EXATAMENTE o que o Alex precisa liberar/rodar (comando único, copiável) — sem rodeio.
 
 ## Fazer agora, nesta ordem
 
