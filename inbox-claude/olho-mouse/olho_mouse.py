@@ -380,11 +380,20 @@ def loop_relay():
 
 
 def servir():
+    # Uma instancia so: no Windows o SO_REUSEADDR deixa duas copias ouvirem a
+    # mesma porta e as duas pegarem o mesmo comando do relay (texto duplicado).
+    class Servidor(ThreadingHTTPServer):
+        allow_reuse_address = False
+    try:
+        srv = Servidor(("127.0.0.1", PORTA), Handler)
+    except OSError:
+        print("Ja existe um OlhoMouse rodando na porta %d; saindo." % PORTA)
+        return
     if RELAY:
         threading.Thread(target=loop_relay, daemon=True).start()
         print("Relay: %s (poll 0,3s)" % RELAY)
     print("OlhoMouse Python em http://127.0.0.1:%d (so local)" % PORTA)
-    ThreadingHTTPServer(("127.0.0.1", PORTA), Handler).serve_forever()
+    srv.serve_forever()
 
 
 # ---------------------------------------------------------------- CLI local
