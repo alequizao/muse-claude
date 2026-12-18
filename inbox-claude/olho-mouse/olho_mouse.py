@@ -269,10 +269,21 @@ def executar(cmd):
                 "largura": w2, "altura": h2, "x0": x, "y0": y,
                 "tela_largura": w, "tela_altura": h, "bytes": len(png)}
         if cmd.get("salvar"):
-            nome = time.strftime("captura-%Y%m%d-%H%M%S.png")
-            caminho = os.path.join(pasta_capturas(), nome)
+            pasta = pasta_capturas()
+            rot = "".join(c for c in str(cmd.get("rotulo", "")) if c.isalnum() or c in "-_")[:40]
+            nome = time.strftime("captura-%Y%m%d-%H%M%S") + "-%03d" % (int(time.time() * 1000) % 1000) + ("-" + rot if rot else "") + ".png"
+            caminho = os.path.join(pasta, nome)
             with open(caminho, "wb") as f:
                 f.write(png)
+            with open(os.path.join(pasta, "ultima-captura.png"), "wb") as f:
+                f.write(png)
+            # guarda so as 300 capturas mais recentes
+            antigas = sorted(n for n in os.listdir(pasta) if n.startswith("captura-") and n.endswith(".png"))
+            for n in antigas[:-300]:
+                try:
+                    os.remove(os.path.join(pasta, n))
+                except OSError:
+                    pass
             resp["arquivo"] = caminho
         return resp
     if acao == "mover":
@@ -367,6 +378,10 @@ def loop_relay():
         try:
             cmd = _relay_req("GET", "/comando")
             if cmd and cmd.get("id") and cmd.get("acao"):
+                # Todo print pedido pelo relay fica salvo em Desktop\Muse,
+                # para o Muse do PC ver a mesma captura (salvar:false desliga).
+                if str(cmd.get("acao", "")).lower() == "print" and "salvar" not in cmd:
+                    cmd["salvar"] = True
                 try:
                     resultado = executar(cmd)
                 except Exception as e:
