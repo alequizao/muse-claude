@@ -24,6 +24,10 @@ Novidades da v2 (18/12/2026):
 - DPI awareness (coordenadas reais em telas com escala > 100%).
 - Comandos serializados com lock (relay e servidor local nao se atropelam).
 - status traz versao, uptime e janela focada.
+- Porta ocupada ao subir: localiza o PID dono de 127.0.0.1:porta
+  (netstat), encerra SO esse processo (taskkill /PID /F, nunca o
+  proprio PID), aguarda liberar e sobe. Desliga com
+  "matar_processo_porta": false no config.
 - OCR nao entrou: nao ha OCR na biblioteca padrao; sem instalar nada,
   nao da. Se um dia quiser, e via Windows.Media.Ocr (WinRT) a parte.
 
@@ -37,7 +41,7 @@ Novidades da v2 (18/12/2026):
 Config opcional (alem de token/porta/relay_url/perfis):
   print_largura (1280), print_formato ("jpeg"|"png"), print_qualidade (80),
   capturas_max (30), salvar_print_relay (false), relay_timeout (15),
-  poll_intervalo (0.3)
+  poll_intervalo (0.3), matar_processo_porta (true)
 
 Uso:
   python olho_mouse.py            # sobe o agente (servidor local + relay)
@@ -59,6 +63,7 @@ import json
 import os
 import random
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -68,7 +73,7 @@ import urllib.request
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSAO = "2.0.0"
+VERSAO = "2.1.0"
 BASE = os.path.dirname(os.path.abspath(__file__))
 INICIO = time.time()
 
@@ -101,6 +106,7 @@ CAPTURAS_MAX = max(1, int(CFG.get("capturas_max", 30)))
 SALVAR_PRINT_RELAY = bool(CFG.get("salvar_print_relay", False))
 RELAY_TIMEOUT = float(CFG.get("relay_timeout", 15))
 POLL_INTERVALO = float(CFG.get("poll_intervalo", 0.3))
+MATAR_PROCESSO_PORTA = bool(CFG.get("matar_processo_porta", True))
 PERFIS = CFG.get("perfis", {}) or {}
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -804,17 +810,100 @@ def loop_relay():
             backoff = min(30.0, backoff * 2)
 
 
+def _sem_janela():
+    # Nao abre janela de console para netstat/taskkill (Windows).
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def _pids_na_porta(porta):
+    """PIDs em LISTENING em 127.0.0.1:porta (via netstat -ano)."""
+    try:
+        saida = subprocess.run(
+            ["netstat", "-ano", "-p", "TCP"],
+            capture_output=True, text=True, errors="ignore", timeout=10,
+            creationflags=_sem_janela()).stdout
+    except Exception as e:
+        log("netstat falhou: %s" % type(e).__name__)
+        return []
+    alvo = "127.0.0.1:%d" % porta
+    pids = []
+    for linha in saida.splitlines():
+        partes = linha.split()
+        # TCP  127.0.0.1:47951  0.0.0.0:0  LISTENING  1234
+        if (len(partes) >= 5 and partes[0].upper() == "TCP"
+                and partes[1] == alvo
+                and partes[3].upper() == "LISTENING"):
+            try:
+                pid = int(partes[4])
+            except ValueError:
+                continue
+            if pid > 4 and pid != os.getpid() and pid not in pids:
+                pids.append(pid)
+    return pids
+
+
+def _matar_processo_da_porta(porta):
+    """Encerra SO o(s) processo(s) dono(s) da porta e aguarda liberar.
+
+    Pedido do Alex (18/12/2026): se ja existir processo na porta, mata e
+    inicia o codigo. Nunca encerra o proprio PID. Log sem segredos.
+    Retorna True se matou alguem.
+    """
+    pids = _pids_na_porta(porta)
+    if not pids:
+        log("porta %d ocupada, mas netstat nao achou o PID dono" % porta)
+        return False
+    matou = False
+    for pid in pids:
+        try:
+            r = subprocess.run(
+                ["taskkill", "/PID", str(pid), "/F"],
+                capture_output=True, text=True, errors="ignore", timeout=10,
+                creationflags=_sem_janela())
+            if r.returncode == 0:
+                matou = True
+                log("porta %d: processo antigo encerrado (pid %d)"
+                    % (porta, pid))
+                print("Porta %d ocupada: processo antigo (pid %d) "
+                      "encerrado." % (porta, pid))
+            else:
+                log("porta %d: taskkill pid %d retornou %d"
+                    % (porta, pid, r.returncode))
+        except Exception as e:
+            log("porta %d: taskkill pid %d falhou: %s"
+                % (porta, pid, type(e).__name__))
+    if matou:
+        # Aguarda a porta liberar (ate ~5s) antes de tentar subir.
+        for _ in range(20):
+            if not _pids_na_porta(porta):
+                break
+            time.sleep(0.25)
+    return matou
+
+
 def servir():
     # Uma instancia so: no Windows o SO_REUSEADDR deixa duas copias ouvirem a
     # mesma porta e as duas pegarem o mesmo comando do relay (texto duplicado).
+    # Se a porta estiver ocupada (instancia antiga), encerra o processo
+    # dono dela e sobe esta (pedido do Alex, 18/12/2026).
     class Servidor(ThreadingHTTPServer):
         allow_reuse_address = False
         daemon_threads = True
-    try:
-        srv = Servidor(("127.0.0.1", PORTA), Handler)
-    except OSError:
-        print("Ja existe um OlhoMouse rodando na porta %d; saindo." % PORTA)
-        return
+    srv = None
+    for tentativa in range(10):
+        try:
+            srv = Servidor(("127.0.0.1", PORTA), Handler)
+            break
+        except OSError:
+            if tentativa == 0 and MATAR_PROCESSO_PORTA:
+                _matar_processo_da_porta(PORTA)
+            if tentativa == 9:
+                print("Porta %d continua ocupada; nao consegui subir."
+                      % PORTA)
+                log("porta %d continua ocupada apos matar/tentar; saindo"
+                    % PORTA)
+                return
+            time.sleep(0.5)
     if RELAY:
         threading.Thread(target=loop_relay, daemon=True).start()
         print("Relay: %s (poll %ss)" % (RELAY, POLL_INTERVALO))
